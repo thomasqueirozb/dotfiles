@@ -1,0 +1,76 @@
+/*
+ * Waybar has no style.css upstream in this config, so it falls back to the
+ * packaged default, whose first family is a legacy FontAwesome that does not
+ * cover the Nerd Font codepoints used in config.jsonc. Pin the family here.
+ */
+* {
+    font-family: "Ubuntu Nerd Font", sans-serif;
+    font-size: 13px;
+}
+
+window#waybar {
+    background-color: rgba(43, 48, 59, 0.5);
+    border-bottom: 3px solid rgba(100, 114, 125, 0.5);
+    color: #ffffff;
+    transition-property: background-color;
+    transition-duration: 0.5s;
+}
+
+window#waybar.hidden {
+    opacity: 0.2;
+}
+
+#workspaces button {
+    padding: 0 5px;
+}
+
+#workspaces button.focused {
+    background-color: rgba(100, 114, 125, 0.5);
+    border-radius: 3px;
+}
+
+#battery label,
+#backlight label,
+#network label,
+#pulseaudio label,
+#cpu label,
+#memory label,
+#temperature label,
+#tray,
+#custom-power,
+#custom-media,
+#mpd,
+#window,
+#clock,
+#idle_inhibitor,
+#power-profiles-daemon,
+#keyboard-state {
+    padding: 0 4px;
+}
+
+#battery.charging label,
+#battery.plugged label {
+    color: #f9f06b;
+}
+
+#battery.warning label {
+    color: #f1c40f;
+}
+
+#battery.critical label {
+    color: #e74c3c;
+}
+
+#network.disconnected label {
+    color: #e74c3c;
+}
+
+#pulseaudio.muted label {
+    color: #7f8c8d;
+}
+
+#cpu.warning label,
+#memory.warning label,
+#temperature.critical label {
+    color: #e74c3c;
+}
