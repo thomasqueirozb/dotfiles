@@ -158,15 +158,18 @@ if [ $IN_ZSH = 1 ]; then
     setopt menu_complete
 fi
 
-if command -v zoxide >/dev/null 2>&1; then
-    if [ $IN_BASH = 1 ]; then
-        shell_name="bash"
-    elif [ $IN_ZSH = 1 ]; then
-        shell_name="zsh"
-    fi
+if [ $IN_BASH = 1 ]; then
+    shell_name="bash"
+elif [ $IN_ZSH = 1 ]; then
+    shell_name="zsh"
+fi
 
+if command -v zoxide >/dev/null 2>&1; then
     eval "$(zoxide init $shell_name)"
 fi
 
+if command -v direnv >/dev/null 2>&1; then
+    eval "$(direnv hook $shell_name)"
+fi
 # Only show the directory listing on a real terminal, not non-PTY shells.
 [[ -t 0 ]] && ls
