@@ -2,7 +2,7 @@
 
 dpms="$1"
 
-if command -v uwsm >/dev/null && uwsm check is-active; then
+if [ -n "$WAYLAND_DISPLAY" ] || { command -v uwsm >/dev/null && uwsm check is-active; }; then
     if ! pidof swaylock 1>/dev/null; then
         swaylock -c 000000 -e -l &
         if ! [ "$dpms" = "false" ]; then
