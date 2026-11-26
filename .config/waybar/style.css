@@ -1,8 +1,9 @@
 /*
- * Waybar has no style.css upstream in this config, so it falls back to the
- * packaged default, whose first family is a legacy FontAwesome that does not
- * cover the Nerd Font codepoints used in config.jsonc. Pin the family here.
+ * Waybar 0.15 default stylesheet with all per-module backgrounds removed.
+ * Every widget sits on the single window background; state is conveyed with
+ * foreground colour and underlines only.
  */
+
 * {
     font-family: "Ubuntu Nerd Font", sans-serif;
     font-size: 13px;
@@ -13,64 +14,155 @@ window#waybar {
     border-bottom: 3px solid rgba(100, 114, 125, 0.5);
     color: #ffffff;
     transition-property: background-color;
-    transition-duration: 0.5s;
+    transition-duration: .5s;
 }
 
 window#waybar.hidden {
     opacity: 0.2;
 }
 
+button {
+    /* Use box-shadow instead of border so the text isn't offset */
+    box-shadow: inset 0 -3px transparent;
+    /* Avoid rounded borders under each button name */
+    border: none;
+    border-radius: 0;
+}
+
+/* Hover keeps the bar background so no widget changes its background colour. */
+button:hover {
+    background: inherit;
+    box-shadow: inset 0 -3px #ffffff;
+}
+
 #workspaces button {
     padding: 0 5px;
+    background-color: transparent;
+    color: #ffffff;
 }
 
+#workspaces button:hover {
+    background: inherit;
+    box-shadow: inset 0 -3px #ffffff;
+}
+
+#workspaces button.active,
 #workspaces button.focused {
-    background-color: rgba(100, 114, 125, 0.5);
-    border-radius: 3px;
+    box-shadow: inset 0 -3px #ffffff;
 }
 
-#battery label,
-#backlight label,
-#network label,
-#pulseaudio label,
-#cpu label,
-#memory label,
-#temperature label,
-#tray,
-#custom-power,
-#custom-media,
-#mpd,
-#window,
+#workspaces button.urgent {
+    color: #eb4d4b;
+}
+
 #clock,
+#battery,
+#cpu,
+#memory,
+#temperature,
+#backlight,
+#network,
+#pulseaudio,
+#mpris,
+#tray,
+#submap,
 #idle_inhibitor,
+#custom-scratchpad,
 #power-profiles-daemon,
-#keyboard-state {
-    padding: 0 4px;
+#mpd,
+#keyboard-state,
+#language,
+#custom-power {
+    padding: 0 10px;
+    color: #ffffff;
 }
 
-#battery.charging label,
-#battery.plugged label {
+#window,
+#workspaces {
+    margin: 0 4px;
+}
+
+/* If workspaces is the leftmost module, omit left margin */
+.modules-left > widget:first-child > #workspaces {
+    margin-left: 0;
+}
+
+/* If workspaces is the rightmost module, omit right margin */
+.modules-right > widget:last-child > #workspaces {
+    margin-right: 0;
+}
+
+#battery.charging,
+#battery.plugged {
     color: #f9f06b;
 }
 
-#battery.warning label {
+#battery.warning:not(.charging) {
     color: #f1c40f;
 }
 
-#battery.critical label {
+#battery.critical:not(.charging) {
     color: #e74c3c;
 }
 
-#network.disconnected label {
+#network.disconnected {
     color: #e74c3c;
 }
 
-#pulseaudio.muted label {
+#pulseaudio.muted {
     color: #7f8c8d;
 }
 
-#cpu.warning label,
-#memory.warning label,
-#temperature.critical label {
+#cpu.warning,
+#memory.warning,
+#temperature.critical {
     color: #e74c3c;
+}
+
+#mpd.disconnected {
+    color: #f53c3c;
+}
+
+#mpd.stopped {
+    color: #90b1b1;
+}
+
+#mpd.paused {
+    color: #51a37a;
+}
+
+#idle_inhibitor.activated {
+    color: #f9f06b;
+}
+
+#mpris.paused {
+    color: #7f8c8d;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+}
+
+#keyboard-state > label {
+    padding: 0 5px;
+}
+
+#keyboard-state > label.locked {
+    color: #f9f06b;
+}
+
+#power-profiles-daemon.performance {
+    color: #f9f06b;
+}
+
+#power-profiles-daemon.balanced {
+    color: #ffffff;
+}
+
+#power-profiles-daemon.power-saver {
+    color: #a6e3a1;
 }

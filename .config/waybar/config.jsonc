@@ -1,23 +1,26 @@
 // -*- mode: jsonc -*-
+// Based on the Waybar 0.15 upstream default config, ported from Sway to
+// Hyprland. Local additions: Hyprland modules, Nerd Font icon set, concrete
+// k10temp hwmon path, scratchpad counter, MPRIS media, and the power menu.
+// Icons are \uXXXX escapes so editors cannot mangle Nerd Font codepoints.
 {
     // "layer": "top", // Waybar at top layer
     // "position": "bottom", // Waybar position (top|bottom|left|right)
-    "height": 20, // Waybar height (to be removed for auto height)
+    "height": 24, // Waybar height; 24 is the minimum the modules allow
     // "width": 1280, // Waybar width
     "spacing": 4, // Gaps between modules (4px)
     // Choose the order of the modules
     "modules-left": [
-        "hyprland/workspaces",
-        "hyprland/mode",
-        "hyprland/scratchpad",
-        "custom/media"
+        "ext/workspaces",
+        "hyprland/submap",
+        "custom/scratchpad",
+        "mpris"
     ],
     "modules-center": [
         "hyprland/window",
-        "clock",
+        "clock"
     ],
     "modules-right": [
-        "mpd",
         "idle_inhibitor",
         "pulseaudio",
         "network",
@@ -34,63 +37,89 @@
         "custom/power"
     ],
     // Modules configuration
-    "hyprland/workspaces": {
-        "disable-scroll": true,
-        "all-outputs": true,
-        "warp-on-scroll": false,
+    // ext/workspaces talks ext-workspace-v1 directly, so workspace clicks do
+    // not go through Hyprland's legacy IPC, which Hyprland 0.55 (Lua config)
+    // rejects. hyprland/workspaces still sends "dispatch workspace N".
+    "ext/workspaces": {
         "format": "{name}: {icon}",
         "format-icons": {
-            "1": "",
-            "2": "",
-            "3": "",
-            "4": "",
-            "5": "",
-            "urgent": "",
-            "focused": "",
-            "default": ""
-        }
+            "1": "\uf120",
+            "2": "\uf0ac",
+            "3": "\uf121",
+            "4": "\uf15c",
+            "5": "\uf167",
+            "active": "\uf192",
+            "default": "\uf111"
+        },
+        "all-outputs": true,
+        // Hyprland 0.55 never sends ext-workspace-v1 "id" events, so
+        // sort-by-id falls back to Waybar's synthetic creation counter
+        // (announcement order), which scrambles the bar. Sort by name:
+        // numeric names compare numerically (1, 2, 6).
+        "sort-by-name": true,
+        "on-click": "activate"
+    },
+    "hyprland/submap": {
+        "format": "<span style=\"italic\">{}</span>",
+        "tooltip": false
+    },
+    // Hyprland has no scratchpad module; count windows on special workspaces
+    // instead. hide-empty-text keeps the bar gap-free when the scratchpad is
+    // empty, matching the old "show-empty": false behaviour.
+    "custom/scratchpad": {
+        "format": "\uf2d2 {text}",
+        "return-type": "json",
+        "interval": 2,
+        "hide-empty-text": true,
+        "exec": "hyprctl clients -j | jq -cr '[.[] | select(.workspace.name | startswith(\"special\"))] | if length == 0 then {text: \"\", tooltip: \"\"} else {text: (length | tostring), tooltip: (map(.class + \": \" + .title) | join(\"\\n\"))} end'",
+        // toggle_special requires the special workspace name; the no-arg form
+        // toggles the unnamed "special" workspace, not the "magic" scratchpad.
+        "on-click": "hyprctl dispatch 'hl.dsp.workspace.toggle_special(\"magic\")'"
+    },
+    "mpris": {
+        "format": "{player_icon} {dynamic}",
+        "format-paused": "{player_icon} <i>{dynamic}</i>",
+        "player-icons": {
+            "spotify": "\uf1bc",
+            "default": "🎜"
+        },
+        "dynamic-order": ["artist", "title"],
+        "max-length": 40,
+        "tooltip": true
     },
     "keyboard-state": {
         "numlock": true,
         "capslock": true,
         "format": "{name} {icon}",
         "format-icons": {
-            "locked": "",
-            "unlocked": ""
+            "locked": "\uf023",
+            "unlocked": "\uf09c"
         }
     },
-    "hyprland/mode": {
-        "format": "<span style=\"italic\">{}</span>"
-    },
-    "hyprland/scratchpad": {
-        "format": "{icon} {count}",
-        "show-empty": false,
-        "format-icons": ["", ""],
-        "tooltip": true,
-        "tooltip-format": "{app}: {title}"
-    },
+    // MPD server is not installed; module kept configured but left out of
+    // modules-right. Add "mpd" there to enable it again.
     "mpd": {
-        "format": "{stateIcon} {consumeIcon}{randomIcon}{repeatIcon}{singleIcon}{artist} - {album} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S}) ⸨{songPosition}|{queueLength}⸩ {volume}% ",
-        "format-disconnected": "Disconnected ",
-        "format-stopped": "{consumeIcon}{randomIcon}{repeatIcon}{singleIcon}Stopped ",
+        "format": "{stateIcon} {consumeIcon}{randomIcon}{repeatIcon}{singleIcon}{artist} - {album} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S}) ⸨{songPosition}|{queueLength}⩩ {volume}% \uf001",
+        "format-disconnected": "Disconnected \uf001",
+        "format-stopped": "{consumeIcon}{randomIcon}{repeatIcon}{singleIcon}Stopped \uf001",
         "unknown-tag": "N/A",
         "interval": 5,
         "consume-icons": {
-            "on": " "
+            "on": "\uf0c4 "
         },
         "random-icons": {
-            "off": "<span color=\"#f53c3c\"></span> ",
-            "on": " "
+            "off": "<span color=\"#f53c3c\">\uf074</span> ",
+            "on": "\uf074 "
         },
         "repeat-icons": {
-            "on": " "
+            "on": "\uf01e "
         },
         "single-icons": {
-            "on": "1 "
+            "on": "\uf01e1 "
         },
         "state-icons": {
-            "paused": "",
-            "playing": ""
+            "paused": "\uf04c",
+            "playing": "\uf04b"
         },
         "tooltip-format": "MPD (connected)",
         "tooltip-format-disconnected": "MPD (disconnected)"
@@ -98,13 +127,13 @@
     "idle_inhibitor": {
         "format": "{icon}",
         "format-icons": {
-            "activated": "",
-            "deactivated": ""
+            "activated": "\uf06e",
+            "deactivated": "\uf070"
         }
     },
     "tray": {
         // "icon-size": 21,
-        "spacing": 10,
+        "spacing": 10
         // "icons": {
         //   "blueman": "bluetooth",
         //   "TelegramDesktop": "$HOME/.local/share/icons/hicolor/16x16/apps/telegram.png"
@@ -116,26 +145,25 @@
         "format-alt": "{:%Y-%m-%d}"
     },
     "cpu": {
-        "format": "{usage}% ",
+        "format": "{usage}% \uf2db",
         "tooltip": false
     },
     "memory": {
-        "format": "{}% "
+        "format": "{}% \uf0c9"
     },
     "temperature": {
-        // "thermal-zone": 2,
         // No thermal_zone* on this host; k10temp exposes the CPU die as Tctl.
         // waybar 0.15 does not glob hwmon-path, so this must stay concrete.
         "hwmon-path": "/sys/class/hwmon/hwmon0/temp1_input",
         "critical-threshold": 80,
         // "format-critical": "{temperatureC}°C {icon}",
         "format": "{temperatureC}°C {icon}",
-        "format-icons": ["", "", ""]
+        "format-icons": ["\uf2cb", "\uf2c9", "\uf2c7"]
     },
     "backlight": {
         // "device": "acpi_video1",
         "format": "{percent}% {icon}",
-        "format-icons": ["", "", "", "", "", "", "", "", ""]
+        "format-icons": ["\ue38d", "\ue3d3", "\ue3d1", "\ue3cf", "\ue3ce", "\ue3cd", "\ue3ca", "\ue3c8", "\ue39b"]
     },
     "battery": {
         "states": {
@@ -145,77 +173,65 @@
         },
         "format": "{capacity}% {icon}",
         "format-full": "{capacity}% {icon}",
-        "format-charging": "{capacity}% ",
-        "format-plugged": "{capacity}% ",
+        "format-charging": "{capacity}% \uf0e7",
+        "format-plugged": "{capacity}% \uf1e6",
         "format-alt": "{time} {icon}",
         // "format-good": "", // An empty format will hide the module
         // "format-full": "",
-        "format-icons": ["", "", "", "", ""]
+        "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
     },
     "battery#bat2": {
         "bat": "BAT2"
     },
     "power-profiles-daemon": {
-      "format": "{icon}",
-      "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
-      "tooltip": true,
-      "format-icons": {
-        "default": "",
-        "performance": "",
-        "balanced": "",
-        "power-saver": ""
-      }
+        "format": "{icon}",
+        "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
+        "tooltip": true,
+        "format-icons": {
+            "default": "\uf0e7",
+            "performance": "\uf0e7",
+            "balanced": "\uf24e",
+            "power-saver": "\uf06c"
+        }
     },
     "network": {
         // "interface": "wlp2*", // (Optional) To force the use of this interface
-        "format-wifi": "{essid} ({signalStrength}%) ",
-        "format-ethernet": "{ipaddr}/{cidr} ",
-        "tooltip-format": "{ifname} via {gwaddr} ",
-        "format-linked": "{ifname} (No IP) ",
+        "format-wifi": "{essid} ({signalStrength}%) \uf1eb",
+        "format-ethernet": "{ipaddr}/{cidr} \uef44",
+        "tooltip-format": "{ifname} via {gwaddr} \uef44",
+        "format-linked": "{ifname} (No IP) \uef44",
         "format-disconnected": "Disconnected ⚠",
         "format-alt": "{ifname}: {ipaddr}/{cidr}"
     },
     "pulseaudio": {
         // "scroll-step": 1, // %, can be a float
         "format": "{volume}% {icon} {format_source}",
-        "format-bluetooth": "{volume}% {icon} {format_source}",
-        "format-bluetooth-muted": " {icon} {format_source}",
-        "format-muted": " {format_source}",
-        "format-source": "{volume}% ",
-        "format-source-muted": "",
+        "format-bluetooth": "{volume}% {icon}\uf294 {format_source}",
+        "format-bluetooth-muted": "\uf026 {icon}\uf294 {format_source}",
+        "format-muted": "\uf026 {format_source}",
+        "format-source": "{volume}% \uf130",
+        "format-source-muted": "\uf131",
         "format-icons": {
-            "headphone": "",
-            "hands-free": "",
-            "headset": "",
-            "phone": "",
-            "portable": "",
-            "car": "",
-            "default": ["", "", ""]
+            "headphone": "\uf025",
+            "hands-free": "\uee59",
+            "headset": "\uee59",
+            "phone": "\uf095",
+            "portable": "\uf095",
+            "car": "\uf1b9",
+            "default": ["\uf026", "\uf027", "\uf028"]
         },
         "on-click": "pavucontrol"
     },
-    "custom/media": {
-        "format": "{icon} {text}",
-        "return-type": "json",
-        "max-length": 40,
-        "format-icons": {
-            "spotify": "",
-            "default": "🎜"
-        },
-        "escape": true,
-        "exec": "$HOME/.config/waybar/mediaplayer.py 2> /dev/null" // Script in resources folder
-        // "exec": "$HOME/.config/waybar/mediaplayer.py --player spotify 2> /dev/null" // Filter player based on name
-    },
     "custom/power": {
-        "format" : "⏻ ",
-		"tooltip": false,
-		"menu": "on-click",
-		"menu-file": "$HOME/.config/waybar/power_menu.xml", // Menu file in resources folder
-		"menu-actions": {
-			"shutdown": "shutdown",
-			"reboot": "reboot",
-			"suspend": "systemctl suspend",
-			"hibernate": "systemctl hibernate"
-		}
+        "format": "⏻ ",
+        "tooltip": false,
+        "menu": "on-click",
+        "menu-file": "$HOME/.config/waybar/power_menu.xml",
+        "menu-actions": {
+            "shutdown": "hyprshutdown -t 'Shutting down...' --post-cmd 'systemctl poweroff'",
+            "reboot": "hyprshutdown -t 'Rebooting...' --post-cmd 'systemctl reboot'",
+            "suspend": "systemctl suspend",
+            "hibernate": "systemctl hibernate"
+        }
     }
 }
