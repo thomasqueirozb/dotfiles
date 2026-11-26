@@ -43,6 +43,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("albert &")
     hl.exec_cmd("systemctl --user start hypridle.service")
     hl.exec_cmd("nm-applet &")
+    hl.exec_cmd("dconf load /org/gnome/desktop/interface/ < ~/.config/dconf/theme.ini")
 end)
 
 --#############################
