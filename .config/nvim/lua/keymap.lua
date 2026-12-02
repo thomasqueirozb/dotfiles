@@ -70,8 +70,11 @@ vim.api.nvim_set_keymap('n', '<leader>bb', ':Buffers<CR>', {})
 
 
 -- Comments
-vim.api.nvim_set_keymap('n', '<C-_>', 'gcc', {})
-vim.api.nvim_set_keymap('v', '<C-_>', 'gcgv', {})
+-- Ghostty/kitty keyboard protocol reports Ctrl+/ as <C-/>, legacy terminals as <C-_> (0x1F)
+for _, lhs in ipairs({ '<C-/>', '<C-_>' }) do
+    vim.keymap.set('n', lhs, 'gcc', { remap = true })
+    vim.keymap.set('v', lhs, 'gcgv', { remap = true })
+end
 -- For MacOS
 vim.api.nvim_set_keymap('n', '<M-_>', 'gcc', {})
 vim.api.nvim_set_keymap('v', '<M-_>', 'gcgv', {})
